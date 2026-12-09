@@ -70,11 +70,34 @@ slide-review design      # レイヤー3のみ（3 でも可）
 精度の高い順:
 
 1. **Marp / Slidev / reveal.js などの Markdown ソース** — 一番良い。ファイルパスを渡すだけ
-2. **PDF** — レイヤー3まで判定できる
-3. **画像** — そのまま貼れる
-4. **PowerPoint / Keynote** — PDF に書き出してから渡す。テキスト抽出だけだとデザインが評価できない
+2. **PowerPoint（.pptx / .ppt など）** — ファイルパスをそのまま渡す。文言・箇条書きの段・ノート・非表示スライド・アニメーション・フォント指定まで読める（下記）
+3. **PDF** — レイヤー3まで判定できる
+4. **画像** — そのまま貼れる
+5. **Keynote** — PDF か .pptx に書き出してから渡す
 
 画像や PDF を読めないエージェントではレイヤー3は判定できない。その場合はレイヤー1・2 のみ実施され、その旨が明示される。
+
+#### PowerPoint を渡すとき
+
+エージェントが [`scripts/prepare_pptx.py`](scripts/prepare_pptx.py) を実行し、pptx の中身（テキスト・表・ノートなど）を抜き出したうえで、見た目の確認用に PDF へ描画する。Python 3.8 以降が要る（標準ライブラリだけで動く）。
+
+- **描画には [LibreOffice](https://ja.libreoffice.org/) が要る。** 入っていなければレイヤー1・2 だけ先に進み、レイヤー3のために PDF の書き出しを頼まれる。PowerPoint から PDF に書き出して一緒に渡しても構わない
+- .ppt / .odp など古い形式・別形式は、LibreOffice があれば自動で .pptx に変換して読む。なければ .pptx か PDF に書き出して渡す。変換を経るため、テーマのフォントなどは LibreOffice が付け直した値になることがある
+- [poppler](https://poppler.freedesktop.org/)（`pdftoppm`）があれば、ページごとの PNG も作る。PDF を読めないエージェントでもレイヤー3を見られる
+- LibreOffice の描画は、指定フォントがその PC にないと代替フォントになる。改行位置やはみ出しが PowerPoint と違って見える場合があり、その種の指摘は確認を促す形で出る
+
+スクリプト単体でも使える。
+
+```sh
+python3 scripts/prepare_pptx.py slides.pptx                 # 抽出結果を表示し、PDF を一時ディレクトリに出す
+python3 scripts/prepare_pptx.py slides.pptx --outdir ../tmp/ # tmp/ の中に実行ごとの新しいフォルダを作って出力
+python3 scripts/prepare_pptx.py slides.pptx --include-hidden # 非表示スライドも PDF / PNG に含める
+python3 scripts/prepare_pptx.py slides.pptx --no-render     # 抽出だけ
+```
+
+- **PDF / PNG は、既定で非表示スライドを含まない。** 非表示スライドがあると PDF のページ番号はスライド番号とずれるので、抽出結果の末尾に対応表が出る。番号を揃えたいときは `--include-hidden` を付ける
+- 出力は毎回新しいフォルダに作るので、既存のファイルを上書きすることはない
+- **出力先をこのリポジトリの中にするなら、`.gitignore` 済みの `tmp/` か `materials/` にする。** PNG は未発表資料の画像なので、ほかの場所に出すと誤って commit されうる
 
 レビュー前に、発表の場・持ち時間・聴衆の前提知識を聞かれることがある。先に伝えておくと1往復減る。
 

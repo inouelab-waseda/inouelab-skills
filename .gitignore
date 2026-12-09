@@ -5,8 +5,18 @@
 *.pdf
 *.ppt
 *.pptx
+*.pptm
+*.pps
+*.ppsx
+*.ppsm
+*.pot
+*.potx
+*.potm
 *.key
 *.odp
+
+# slide-review の prepare_pptx.py が作る出力フォルダ（ページごとの PNG を含む）
+slide-review-*/
 
 # レビュー用の作業ディレクトリ。スライドやレンダリング結果はここに置く
 materials/

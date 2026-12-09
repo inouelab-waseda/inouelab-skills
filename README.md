@@ -38,6 +38,8 @@ Claude Code で `/skills` を開き、`slide-review` が表示されることを
 /slide-review /path/to/slides.pdf をレビューしてください
 ```
 
+PowerPoint のファイル（`.pptx` など）も、PDF に書き出さずにそのままパスを渡せる。
+
 ### Codex で使う
 
 Codex で `/skills` を開き、`slide-review` が表示されることを確認する。
